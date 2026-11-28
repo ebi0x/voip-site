@@ -1,3 +1,5 @@
+import { readBoundedJson } from '@/lib/json-security';
+import { protectAuth } from '@/lib/launch-security';
 
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -5,8 +7,13 @@ import { verifyPassword } from "@/lib/password";
 import { createSession } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
+  const blocked = protectAuth(request, 'login');
+  if (blocked) return blocked;
+
   try {
-    const body = await request.json();
+    const daalJson = await readBoundedJson(request);
+if (!daalJson.ok) return daalJson.response;
+const body = daalJson.value;
 
     const username =
       typeof body?.username === "string"
@@ -48,7 +55,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await createSession(customer.id);
+    await createSession(customer.id, customer.password_hash);
 
     return NextResponse.json({
       success: true,

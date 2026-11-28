@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import Image from "next/image";
 
 export function HeroVisual() {
   return (
@@ -30,11 +31,13 @@ export function HeroVisual() {
         className="hero-device float-slow absolute inset-x-[4%] bottom-0 top-[22%]"
         style={{ "--depth": "14px" } as CSSProperties}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/hero-devices.png"
           alt="تلفن IP، لپ‌تاپ و موبایل با سامانه VoIP"
-          className="h-full w-full object-contain"
+          fill
+          sizes="(min-width: 1280px) 590px, (min-width: 768px) 48vw, 90vw"
+          loading="eager"
+          className="object-contain"
         />
       </div>
     </div>

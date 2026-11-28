@@ -67,8 +67,8 @@ const items = [
     icon: "prices",
   },
   {
-    label: "غلام",
-    href: "/consult",
+    label: "پشتیبانی",
+    href: "#support",
     icon: "assistant",
   },
 ] as const;
@@ -140,7 +140,7 @@ export function MobileBottomNav() {
               key={item.label}
               href={item.href}
               className={className}
-              aria-label="راهنمایی گرفتن از غلام"
+              aria-label="ارتباط با پشتیبانی"
             >
               {content}
             </Link>

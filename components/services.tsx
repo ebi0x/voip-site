@@ -74,7 +74,7 @@ const cards: readonly ServiceCard[] = [
   {
     id: "tech-support",
     title: "پشتیبانی فنی",
-    description: "تیکت ، آموزش ، راهنمایی و پشتیبانی ۲۴ ساعته در تمام مراحل.",
+    description: "تیکت ، آموزش ، راهنمایی و پشتیبانی در تمام مراحل.",
     icon: <NetworkIcon className="h-9 w-9" />,
   },
 ];
@@ -119,6 +119,7 @@ export function Services() {
             </Reveal>
           ))}
         </ul>
+        <div className="mt-6 text-center"><a href="/services" className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-2)] underline">مشاهده جزئیات همه خدمات</a></div>
       </div>
     </section>
   );

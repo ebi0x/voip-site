@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -8,10 +7,9 @@ import {
   HeadsetIcon,
   PhoneIcon,
 } from "@/components/icons";
-import { ClockIcon } from "@/components/icons-extra";
+import { businessContact as contact } from "@/lib/business-contact";
 import {
   ChatIcon,
-  MailIcon,
   PinIcon,
 } from "@/components/icons-more";
 import type { OpenOptions, PanelId } from "./panel-context";
@@ -20,26 +18,14 @@ const contactItems = [
   {
     Icon: PhoneIcon,
     title: "تماس تلفنی",
-    description: "شماره تماس به‌زودی درج می‌شود",
+    description: contact.phone,
     tag: "ارتباط مستقیم",
-  },
-  {
-    Icon: MailIcon,
-    title: "ایمیل سازمانی",
-    description: "آدرس ایمیل در حال تکمیل است",
-    tag: "مکاتبات",
   },
   {
     Icon: PinIcon,
     title: "آدرس دفتر",
-    description: "اطلاعات دفتر به‌زودی اعلام می‌شود",
+    description: contact.address,
     tag: "موقعیت",
-  },
-  {
-    Icon: ClockIcon,
-    title: "ساعات پاسخگویی",
-    description: "زمان پاسخگویی در حال تعیین است",
-    tag: "پشتیبانی",
   },
 ];
 
@@ -181,7 +167,7 @@ export function ContactPanel({
             </div>
 
             <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[10px] text-[var(--text-muted)]">
-              اطلاعات در حال تکمیل
+              تماس و نشانی
             </span>
           </div>
 
@@ -222,7 +208,7 @@ export function ContactPanel({
                   </h4>
 
                   <p className="relative mt-2 min-h-10 text-xs leading-6 text-[var(--text-muted)]">
-                    {description}
+                    {Icon === PhoneIcon ? <a href={contact.tel} dir="ltr" className="inline-flex min-h-11 items-center underline">{description}</a> : description}
                   </p>
 
                   <div

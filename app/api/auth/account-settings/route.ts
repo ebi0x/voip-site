@@ -1,15 +1,22 @@
+import { readBoundedJson } from '@/lib/json-security';
+import { protectAuth } from '@/lib/launch-security';
 import {NextRequest,NextResponse} from 'next/server';
 import {db} from '@/lib/db';
 import {getSessionCustomerId} from '@/lib/session';
 import {hashPassword,verifyPassword} from '@/lib/password';
 const reply=(data:object,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(request:NextRequest){
+  const blocked = protectAuth(request, 'account-settings');
+  if (blocked) return blocked;
+
  try{
   const origin=request.headers.get('origin');
   if(request.headers.get('sec-fetch-site')==='cross-site'||(origin&&origin!==request.nextUrl.origin))return reply({error:'درخواست نامعتبر است.'},403);
   const id=await getSessionCustomerId();if(!id)return reply({error:'ابتدا وارد حساب شوید.'},401);
   if(!request.headers.get('content-type')?.includes('application/json'))return reply({error:'درخواست نامعتبر است.'},415);
-  const body=await request.json().catch(()=>null);
+  const daalJson = await readBoundedJson(request);
+if (!daalJson.ok) return daalJson.response;
+const body = daalJson.value;
   if(body?.action==='name'){
    const name=typeof body.fullName==='string'?body.fullName.trim().replace(/\s+/g,' '):'';
    if(name.length<2||name.length>100||/[\u0000-\u001f\u007f]/.test(name))return reply({error:'نام باید بین ۲ تا ۱۰۰ نویسه باشد.'},400);

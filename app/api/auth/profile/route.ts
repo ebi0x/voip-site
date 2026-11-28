@@ -1,41 +1,29 @@
-import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { getSessionCustomerId } from "@/lib/session";
-
-const fields = ["phone", "email", "companyName", "organizationType", "jobTitle", "industry", "teamSize", "interest"] as const;
-
-export async function PATCH(request: NextRequest) {
-  try {
-    const customerId = await getSessionCustomerId();
-    if (!customerId) return NextResponse.json({ error: "ابتدا وارد حساب کاربری شوید." }, { status: 401 });
-
-    const body = await request.json();
-    const values: Record<string, string> = {};
-    for (const field of fields) {
-      if (body?.[field] !== undefined && typeof body[field] !== "string")
-        return NextResponse.json({ error: "اطلاعات نامعتبر است." }, { status: 400 });
-      values[field] = (body?.[field] ?? "").trim();
-      if (values[field].length > 120)
-        return NextResponse.json({ error: "طول اطلاعات بیش از حد مجاز است." }, { status: 400 });
-    }
-    if (!/^[+\d\s()-]{7,20}$/.test(values.phone))
-      return NextResponse.json({ error: "شماره تماس معتبر نیست." }, { status: 400 });
-
-    const result = await db.query(
-      `UPDATE customers SET phone = $1, email = $2, company_name = $3,
-        organization_type = $4, job_title = $5, industry = $6,
-        team_size = $7, interest = $8
-       WHERE id = $9 AND password_hash IS NOT NULL
-       RETURNING id, full_name, username`,
-      [values.phone, values.email || null, values.companyName || null,
-       values.organizationType || null, values.jobTitle || null,
-       values.industry || null, values.teamSize || null,
-       values.interest || null, customerId]
-    );
-    if (!result.rowCount) return NextResponse.json({ error: "حساب کاربری پیدا نشد." }, { status: 404 });
-    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
-  } catch (error) {
-    console.error("Profile update error:", error);
-    return NextResponse.json({ error: "خطا در ذخیره اطلاعات." }, { status: 500 });
+import {readBoundedJson} from '@/lib/json-security';
+import {NextRequest,NextResponse} from 'next/server';
+import {db} from '@/lib/db';
+import {getSessionCustomerId} from '@/lib/session';
+const fields={phone:'phone',email:'email',companyName:'company_name',organizationType:'organization_type',jobTitle:'job_title',industry:'industry',teamSize:'team_size',interest:'interest'} as const;
+const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
+export async function PATCH(request:NextRequest){
+ try{
+  const id=await getSessionCustomerId();if(!id)return reply({error:'ابتدا وارد حساب شوید.'},401);
+  const parsed=await readBoundedJson(request);if(!parsed.ok)return parsed.response;
+  const body=parsed.value,values:(string|null)[]=[],sets:string[]=[];
+  for(const field of Object.keys(fields) as (keyof typeof fields)[]){
+   if(!Object.hasOwn(body,field))continue;
+   const raw=body[field];if(typeof raw!=='string')return reply({error:'اطلاعات نامعتبر است.'},400);
+   let value=raw.trim();
+   if(value.length>120||/[\u0000-\u001f\u007f]/.test(value))return reply({error:'اطلاعات نامعتبر است.'},400);
+   if(field==='phone'){
+    value=value.replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.includes(d)?'۰۱۲۳۴۵۶۷۸۹'.indexOf(d):'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if(!/^[+]?\d[\d ()-]{5,19}$/.test(value)||value.replace(/\D/g,'').length<7||value.replace(/\D/g,'').length>15)return reply({error:'شماره تماس معتبر نیست.'},400);
+   }
+   if(field==='email'&&value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return reply({error:'ایمیل معتبر نیست.'},400);
+   values.push(value||null);sets.push(`${fields[field]}=$${values.length}`);
   }
+  if(!sets.length)return reply({error:'تغییری ارسال نشده است.'},400);
+  const r=await db.query(`UPDATE customers SET ${sets.join(',')} WHERE id=$${values.length+1} AND password_hash IS NOT NULL RETURNING id`,[...values,id]);
+  if(!r.rowCount)return reply({error:'حساب یافت نشد.'},404);
+  return reply({success:true});
+ }catch(e){console.error('Profile update failed',e instanceof Error?e.name:'Error');return reply({error:'ذخیره اطلاعات انجام نشد.'},500);}
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BusinessContact } from "@/components/business-contact";
 import { Logo } from "@/components/logo";
 
 const links = [
@@ -6,6 +7,10 @@ const links = [
   { title: "خدمات ما", href: "#services" },
   { title: "قیمت پکیج‌ها", href: "#packages" },
   { title: "سؤالات متداول", href: "#faq" },
+  { title: "جزئیات خدمات", href: "/services" },
+  { title: "درباره ما", href: "/about" },
+  { title: "حریم خصوصی", href: "/privacy" },
+  { title: "راهنمای خرید", href: "/purchase-guide" },
 ];
 
 export function Footer() {
@@ -68,7 +73,7 @@ export function Footer() {
           </div>
 
           {/* Brand */}
-          <div className="min-w-0">
+          <div id="about" className="min-w-0 scroll-mt-24">
             <Logo
               className="gap-2 [&>img]:!h-11 [&>span]:hidden sm:[&>span]:flex"
             />
@@ -79,6 +84,7 @@ export function Footer() {
               راهکارهای تلفن کاری، شبکه و
               زیرساخت برای کسب‌وکارها.
             </p>
+            <BusinessContact />
           </div>
         </div>
 

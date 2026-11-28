@@ -104,6 +104,14 @@ function replyTo(question: string, profile: Profile) {
 }
 
 export async function GET(request: NextRequest) {
+  // DAAL-V8-PRODUCTION-GUARD
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Not available" },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const db = dbClient();
 
   if (!db) {
@@ -153,6 +161,14 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // DAAL-V8-PRODUCTION-GUARD
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Not available" },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const db = dbClient();
 
   if (!db) {
@@ -287,7 +303,7 @@ export async function POST(request: NextRequest) {
       // نگهداری نشست مشتری در همان مرورگر
       response.cookies.set(COOKIE, token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: String(process.env.NODE_ENV) === "production",
         sameSite: "lax",
         path: "/",
         maxAge: 60 * 60 * 24 * 180,

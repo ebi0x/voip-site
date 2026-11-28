@@ -436,7 +436,7 @@ export function VideoPlayer({
         src={src}
         poster={poster}
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label={title}
         onClick={() => togglePlay()}
         className="block h-full w-full cursor-pointer bg-black object-contain"

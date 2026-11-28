@@ -6,7 +6,7 @@ export const dashboardFeatures = {
   settings: true,
   gholam: false, // existing /consult guide must be audited before enabling
   billing: true,
-  orders: false,
+  orders: true,
   wallet: false,
   renewals: false,
   security: false,

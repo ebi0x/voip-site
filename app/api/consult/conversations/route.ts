@@ -3,6 +3,14 @@ import { db } from "@/lib/db";
 import { getSessionCustomerId } from "@/lib/session";
 
 export async function GET() {
+  // DAAL-V8-PRODUCTION-GUARD
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Not available" },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   try {
     const customerId = await getSessionCustomerId();
 
@@ -40,6 +48,14 @@ export async function GET() {
 }
 
 export async function POST() {
+  // DAAL-V8-PRODUCTION-GUARD
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Not available" },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   try {
     const customerId = await getSessionCustomerId();
 

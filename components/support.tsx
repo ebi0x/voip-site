@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BusinessContact } from "@/components/business-contact";
 import Link from "next/link";
 import {
   ArrowIcon,
@@ -197,6 +198,7 @@ export function Support() {
           </div>
         </div>
       </div>
+      <div className="mx-auto mt-6 max-w-6xl px-4 sm:px-8"><div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6"><h3 className="font-bold">اطلاعات تماس و نشانی</h3><BusinessContact /></div></div>
     </section>
   );
 }

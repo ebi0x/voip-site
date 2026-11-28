@@ -1,3 +1,5 @@
+import { businessContact } from "@/lib/business-contact";
+
 export const navLinks = [
   { label: "خدمات", href: "#services" },
   { label: "مزیت‌ها", href: "#why-us" },
@@ -156,7 +158,6 @@ export const processSteps: readonly { title: string; description: string }[] = [
 
 /** اطلاعات نامشخص؛ پیش از انتشار با مقادیر واقعی جایگزین شود. */
 export const contactPlaceholders = [
-  { label: "شماره تماس", value: "[شماره تماس شرکت — در انتظار تأیید]" },
-  { label: "ایمیل", value: "[ایمیل شرکت — در انتظار تأیید]" },
-  { label: "آدرس", value: "[آدرس شرکت — در انتظار تأیید]" },
+  { label: "شماره تماس", value: businessContact.phone },
+  { label: "آدرس", value: businessContact.address },
 ] as const;
